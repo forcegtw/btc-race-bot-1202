@@ -29,7 +29,7 @@ export function onBatch(
   const out = [];
   // Skip schedule entries already passed, then fire every one at this bar.
   let orderCursor = 0;
-  while (orderCursor < ORDERS.length && ORDERS[orderCursor]!.seq <= state.seq) orderCursor++;
+  while (orderCursor < ORDERS.length && ORDERS[orderCursor]!.seq < state.seq) orderCursor++;
   while (orderCursor < ORDERS.length && ORDERS[orderCursor]!.seq === state.seq) {
     const o = ORDERS[orderCursor]!;
     const sym = state.hello.symbols[0]!.symbol;
