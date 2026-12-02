@@ -27,10 +27,11 @@ export function onBatch(
   batch: { seq: number },
 ) {
   const out = [];
-  let k = 0;
-  while (k < ORDERS.length && ORDERS[k]!.seq <= state.seq) k++;
-  while (k < ORDERS.length && ORDERS[k]!.seq === state.seq) {
-    const o = ORDERS[k]!;
+  // Skip schedule entries already passed, then fire every one at this bar.
+  let cursor = 0;
+  while (cursor < ORDERS.length && ORDERS[cursor]!.seq <= state.seq) cursor++;
+  while (cursor < ORDERS.length && ORDERS[cursor]!.seq === state.seq) {
+    const o = ORDERS[cursor]!;
     const sym = state.hello.symbols[0]!.symbol;
     if (o.side === 'buy') {
       const spend = BigInt(Math.min(o.notional_raw!, Number(state.cash)));
@@ -44,7 +45,7 @@ export function onBatch(
         out.push({ side: 'sell', symbol: sym, qty, max_slippage_bps: 10000 });
       }
     }
-    k++;
+    cursor++;
   }
   return out;
 }
